@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/state/auth";
 import { useCreateClothingItem } from "@/features/closet/hooks";
 import { uploadClothingImageAsync } from "@/lib/storage";
@@ -20,7 +21,6 @@ export default function AddItemScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
-  const [color, setColor] = useState("");
   const [moodKeys, setMoodKeys] = useState<MoodKey[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,8 +30,29 @@ export default function AddItemScreen() {
         headerRow: { flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "space-between" as const, marginBottom: theme.spacing.md },
         title: { ...theme.typography.heading, color: theme.colors.text.primary },
         cancelBtn: { paddingVertical: theme.spacing.xs, paddingHorizontal: theme.spacing.sm },
-        cancelText: { fontSize: 16, color: theme.colors.primary },
-        photoBtn: { marginBottom: theme.spacing.md },
+        cancelText: { fontSize: 16, color: theme.colors.espresso },
+        photoFrame: {
+          ...theme.components.photoFrame,
+          alignSelf: "stretch" as const,
+          height: 200,
+          overflow: "hidden" as const,
+          marginBottom: theme.spacing.md,
+          alignItems: "center" as const,
+          justifyContent: "center" as const,
+          backgroundColor: theme.colors.surface.base,
+        },
+        photoImg: {
+          ...StyleSheet.absoluteFillObject,
+          borderRadius: theme.radius.md,
+        },
+        photoPlaceholder: {
+          flex: 1,
+          alignSelf: "stretch" as const,
+          alignItems: "center" as const,
+          justifyContent: "center" as const,
+        },
+        photoIcon: { marginBottom: theme.spacing.xs },
+        photoLabel: { fontSize: 16, color: theme.colors.text.secondary },
         row: { marginBottom: theme.spacing.md },
         label: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
         chips: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.xs, marginBottom: theme.spacing.sm },
@@ -80,7 +101,6 @@ export default function AddItemScreen() {
         imagePath: path,
         name: name.trim() || null,
         category: category || null,
-        color: color.trim() || null,
         moodKeys: moodKeys.length > 0 ? moodKeys : undefined,
       });
       router.back();
@@ -98,7 +118,16 @@ export default function AddItemScreen() {
         </Pressable>
       </View>
 
-      <Button title={imageUri ? "Change photo" : "Pick photo"} onPress={pickImage} variant="secondary" style={s.photoBtn} />
+      <Pressable onPress={pickImage} style={s.photoFrame}>
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={s.photoImg} resizeMode="cover" />
+        ) : (
+          <View style={s.photoPlaceholder}>
+            <Ionicons name="images-outline" size={40} color={theme.colors.text.secondary} style={s.photoIcon} />
+            <Text style={s.photoLabel}>Add Photo</Text>
+          </View>
+        )}
+      </Pressable>
 
       <Input label="Name (optional)" value={name} onChangeText={setName} placeholder="e.g. White tee" />
       <View style={s.row}>
@@ -109,14 +138,13 @@ export default function AddItemScreen() {
           ))}
         </ScrollView>
       </View>
-      <Input label="Color (optional)" value={color} onChangeText={setColor} placeholder="e.g. Navy" />
 
       <View style={s.row}>
         <Text style={s.label}>Vibe (optional)</Text>
-        <Text style={s.helper}>Pick vibes to power future outfit suggestions ✨</Text>
+        <Text style={s.helper}>Optional—improves outfit ideas.</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.xs }}>
           {MOODS.map((m) => (
-            <Tag key={m.key} label={`${m.emoji} ${m.label}`} active={moodKeys.includes(m.key)} onPress={() => toggleMood(m.key)} />
+            <Tag key={m.key} label={m.label} active={moodKeys.includes(m.key)} onPress={() => toggleMood(m.key)} />
           ))}
         </ScrollView>
       </View>

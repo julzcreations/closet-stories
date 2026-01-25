@@ -21,8 +21,8 @@ export default function SettingsScreen() {
         card: { marginBottom: theme.spacing.md },
         label: { fontSize: 12, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
         value: { ...theme.typography.body, color: theme.colors.text.primary },
-        comingSoon: { fontSize: 12, color: theme.colors.text.secondary, textAlign: "center" as const, marginTop: theme.spacing.xs },
-        comingSoonCard: { ...theme.typography.label, color: theme.colors.text.secondary, textAlign: "center" as const },
+        comingSoon: { fontSize: 12, color: theme.colors.text.secondary, textAlign: "left" as const, marginTop: theme.spacing.xs },
+        comingSoonCard: { ...theme.typography.label, color: theme.colors.text.secondary, textAlign: "left" as const },
         signOut: { marginTop: theme.spacing.xl },
       }),
     [theme]
@@ -34,7 +34,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={[s.container, { paddingTop: insets.top + theme.spacing.md }]}>
+    <View style={[s.container, { paddingTop: insets.top + theme.spacing.sm }]}>
       <Text style={s.title}>Settings</Text>
 
       <Card style={s.card}>
@@ -50,7 +50,7 @@ export default function SettingsScreen() {
       )}
 
       <Card style={s.card}>
-        <Text style={s.comingSoonCard}>Coming soon: smart suggestions by weather & vibe ✨</Text>
+        <Text style={s.comingSoonCard}>Coming soon: smart suggestions by weather & vibe</Text>
       </Card>
 
       <Button title="Sign out" onPress={handleSignOut} variant="danger" style={s.signOut} />

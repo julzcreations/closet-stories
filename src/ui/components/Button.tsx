@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { useTheme } from "@/lib/theme";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "primaryWarm" | "secondary" | "ghost" | "danger";
 
 interface ButtonProps {
   title: string;
@@ -38,12 +38,14 @@ export function Button({
     return StyleSheet.create({
       base: c.base,
       primary: c.primary,
+      primaryWarm: c.primaryWarm,
       secondary: c.secondary,
       ghost: c.ghost,
       danger: c.danger,
       disabled: c.disabled,
       text: c.text,
       text_primary: c.text_primary,
+      text_primaryWarm: c.text_primaryWarm,
       text_secondary: c.text_secondary,
       text_ghost: c.text_ghost,
       text_danger: c.text_danger,
@@ -63,7 +65,15 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" || variant === "danger" ? theme.colors.text.inverse : theme.colors.primary} />
+        <ActivityIndicator
+          color={
+            variant === "primary" || variant === "primaryWarm"
+              ? theme.colors.espresso
+              : variant === "danger"
+                ? theme.colors.text.inverse
+                : theme.colors.primary
+          }
+        />
       ) : (
         <Text style={[styles.text, styles[`text_${variant}`], textStyle]}>{title}</Text>
       )}

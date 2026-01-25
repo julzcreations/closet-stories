@@ -11,7 +11,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: { backgroundColor: c.surface.base, borderTopColor: c.border.default },
-        tabBarActiveTintColor: c.primary,
+        tabBarActiveTintColor: c.espresso,
         tabBarInactiveTintColor: c.text.secondary,
       }}
     >
@@ -25,8 +25,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="outfits"
         options={{
-          title: "Outfits",
-          tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" size={size} color={color} />,
+          title: "Journal",
+          tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

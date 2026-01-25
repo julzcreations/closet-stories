@@ -112,6 +112,7 @@ export default function VerifyCodeScreen() {
           disabled={resendCooldownSec > 0 || resendLoading}
           loading={resendLoading}
           style={s.resendBtn}
+          textStyle={{ color: theme.colors.espresso }}
         />
       </KeyboardAvoidingView>
     </Screen>

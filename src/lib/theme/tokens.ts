@@ -2,6 +2,7 @@
  * Centralized design system tokens.
  * Warm, soft, journal-like aesthetic. Light = creamy/warm, Dark = soft charcoal.
  * No glow effects; cards are cozy with gentle borders.
+ * Headings use Lora (warmer, personal serif); body stays readable.
  */
 
 // ---------------------------------------------------------------------------
@@ -30,17 +31,20 @@ export const radius = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Typography (modern editorial / soft sans; default heading = display-style)
+// Typography (Lora: warmer, personal, legible serif for headings and captions)
+// fontFamily set at runtime after fonts load (Lora_*).
 // ---------------------------------------------------------------------------
 
 export const typography = {
   display: {
     fontSize: 28,
     fontWeight: "700" as const,
+    fontFamily: "Lora_700Bold",
   },
   heading: {
     fontSize: 22,
-    fontWeight: "700" as const,
+    fontWeight: "600" as const,
+    fontFamily: "Lora_600SemiBold",
   },
   body: {
     fontSize: 16,
@@ -53,6 +57,37 @@ export const typography = {
   label: {
     fontSize: 14,
     fontWeight: "500" as const,
+  },
+  /** Lora for journal descriptions / elegant captions */
+  captionSerif: {
+    fontSize: 14,
+    fontWeight: "400" as const,
+    fontFamily: "Lora_400Regular",
+  },
+  /** Journal titles/notes: cozy, memory-like, not overdone */
+  journalNote: {
+    fontSize: 15,
+    fontWeight: "400" as const,
+    fontFamily: "Lora_400Regular",
+    letterSpacing: 0.25,
+  },
+  /** Primary button: crisp, readable */
+  button: {
+    fontSize: 16,
+    fontWeight: "600" as const,
+    letterSpacing: 0.2,
+  },
+  /** Primary button with warm brown text: slightly lighter weight */
+  buttonWarm: {
+    fontSize: 16,
+    fontWeight: "500" as const,
+    letterSpacing: 0.2,
+  },
+  /** CTA button: editorial, lighter weight, more letter-spacing */
+  buttonCTA: {
+    fontSize: 16,
+    fontWeight: "400" as const,
+    letterSpacing: 0.3,
   },
 };
 
@@ -87,6 +122,24 @@ export type ColorPalette = {
   text: { primary: string; secondary: string; inverse: string };
   primary: string;
   primaryMuted: string;
+  /** Gold/beige accent for journal cards, FAB, vibe tags in dark; muted brown in light */
+  accent: string;
+  /** Text on accent bg (e.g. vibe tag pills) */
+  onAccent: string;
+  /** Text/icon on primary bg (FAB, active tags) */
+  onPrimary: string;
+  /** Primary button text when using white (better contrast on lilac) */
+  primaryTextOnPrimary: string;
+  /** Deep warm brown for primaryWarm button text */
+  brown900: string;
+  /** Medium warm brown */
+  brown700: string;
+  /** Espresso: darker brown for CTA button text only (deeper than headings) */
+  espresso: string;
+  /** Barely-there 1px border on primary buttons: rgba(brown, 0.06–0.10) */
+  primaryBorder: string;
+  /** Subtle border for primaryWarm (low-alpha) */
+  primaryWarmBorder: string;
   error: string;
   success: string;
   border: { default: string };
@@ -98,14 +151,23 @@ export type ColorPalette = {
   };
 };
 
-/** Light: creamy, warm (not stark white) */
+/** Light: creamy, warm (not stark white); muted brown for primary actions */
 export const lightPalette: ColorPalette = {
   background: { primary: "#faf8f5" },
   surface: { base: "#f3efe8", elevated: "#ebe5dc" },
   text: { primary: "#2c2a26", secondary: "#6b6560", inverse: "#fff" },
-  primary: "#8b7ab8",
-  primaryMuted: "#7a6a9e",
-  error: "#c75c5c",
+  primary: "#e2cfe6",
+  primaryMuted: "#c9b8ce",
+  accent: "#6d553c",
+  onAccent: "#fff",
+  onPrimary: "#6d553c",
+  primaryTextOnPrimary: "#ffffff",
+  brown900: "#3d3329",
+  brown700: "#5a4a38",
+  espresso: "#2a231c",
+  primaryBorder: "rgba(61,51,41,0.08)",
+  primaryWarmBorder: "rgba(61,51,41,0.18)",
+  error: "#b07d7d",
   success: "#3d9f7a",
   border: { default: "#e5dfd6" },
   overlay: {
@@ -116,16 +178,25 @@ export const lightPalette: ColorPalette = {
   },
 };
 
-/** Dark: soft charcoal (not pure black), no harsh glow */
+/** Dark: soft charcoal; gold/beige accent, no glow */
 export const darkPalette: ColorPalette = {
-  background: { primary: "#1a1a1f" },
-  surface: { base: "#23232a", elevated: "#2c2c34" },
-  text: { primary: "#f2f1ed", secondary: "#9a968f", inverse: "#fff" },
-  primary: "#a78bfa",
-  primaryMuted: "#8b6ee8",
-  error: "#e07a7a",
+  background: { primary: "#262626" },
+  surface: { base: "#2c2c2c", elevated: "#333" },
+  text: { primary: "#e8e8e8", secondary: "#9a968f", inverse: "#262626" },
+  primary: "#e2cfe6",
+  primaryMuted: "#c9b8ce",
+  accent: "#d5b68a",
+  onAccent: "#262626",
+  onPrimary: "#262626",
+  primaryTextOnPrimary: "#ffffff",
+  brown900: "#262626",
+  brown700: "#4a4038",
+  espresso: "#1a1a1a",
+  primaryBorder: "rgba(0,0,0,0.10)",
+  primaryWarmBorder: "rgba(0,0,0,0.14)",
+  error: "#c49494",
   success: "#3db88a",
-  border: { default: "#3a3a42" },
+  border: { default: "#3a3a3a" },
   overlay: {
     scrim: "rgba(0,0,0,0.6)",
     onScrim: "#fff",
@@ -152,7 +223,8 @@ export function createComponentStyles(
   typo: typeof typography,
   sp: typeof spacing,
   r: typeof radius,
-  sh: typeof shadows
+  sh: typeof shadows,
+  isDark: boolean
 ) {
   return {
     card: {
@@ -162,33 +234,48 @@ export function createComponentStyles(
         padding: sp.md,
         borderWidth: 1,
         borderColor: colors.border.default,
-        ...sh.sm,
+        ...(isDark ? {} : sh.sm),
       },
     },
 
     button: {
       base: {
-        paddingVertical: sp.md,
-        paddingHorizontal: sp.lg,
+        paddingVertical: sp.sm,
+        paddingHorizontal: sp.md,
         borderRadius: r.md,
         alignItems: "center" as const,
         justifyContent: "center" as const,
-        minHeight: 48,
+        minHeight: 40,
       },
-      primary: { backgroundColor: colors.primary },
+      primary: {
+        backgroundColor: colors.primary,
+        borderWidth: 1,
+        borderColor: colors.primaryBorder,
+      },
+      primaryWarm: {
+        backgroundColor: colors.primary,
+        borderWidth: 1,
+        borderColor: colors.primaryBorder,
+      },
       secondary: {
         backgroundColor: colors.surface.elevated,
         borderWidth: 1,
         borderColor: colors.border.default,
       },
       ghost: { backgroundColor: "transparent" as const },
-      danger: { backgroundColor: colors.error },
+      danger: {
+        backgroundColor: colors.error,
+        paddingVertical: sp.xs,
+        paddingHorizontal: sp.sm,
+        minHeight: 36,
+      },
       disabled: { opacity: 0.5 },
-      text: { fontSize: 16, fontWeight: "600" as const },
-      text_primary: { color: colors.text.inverse },
-      text_secondary: { color: colors.text.primary },
+      text: { ...typo.button },
+      text_primary: { ...typo.buttonWarm, color: colors.espresso },
+      text_primaryWarm: { ...typo.buttonCTA, color: colors.espresso },
+      text_secondary: { color: colors.text.primary, fontWeight: "400" as const },
       text_ghost: { color: colors.primary },
-      text_danger: { color: colors.text.inverse },
+      text_danger: { ...typo.buttonWarm, color: colors.text.inverse },
     },
 
     input: {
@@ -226,7 +313,7 @@ export function createComponentStyles(
         borderColor: colors.primary,
       },
       text: { fontSize: 13, color: colors.text.secondary },
-      textActive: { color: colors.text.inverse },
+      textActive: { color: colors.onPrimary },
     },
 
     tagOnOverlay: {
@@ -243,7 +330,7 @@ export function createComponentStyles(
         borderColor: colors.primary,
       },
       text: { fontSize: 13, color: colors.overlay.onScrim },
-      textActive: { color: colors.text.inverse },
+      textActive: { color: colors.onPrimary },
     },
 
     fab: {
@@ -257,12 +344,19 @@ export function createComponentStyles(
       },
     },
 
-    /** Dashed border for photo frame (e.g. New Entry) */
-    photoFrame: {
-      borderWidth: 2,
-      borderStyle: "dashed" as const,
-      borderColor: colors.border.default,
-      borderRadius: r.md,
-    },
+    /** Photo frame: dashed in light, solid in dark (no glow) */
+    photoFrame: isDark
+      ? {
+          borderWidth: 2,
+          borderStyle: "solid" as const,
+          borderColor: colors.border.default,
+          borderRadius: r.md,
+        }
+      : {
+          borderWidth: 2,
+          borderStyle: "dashed" as const,
+          borderColor: colors.border.default,
+          borderRadius: r.md,
+        },
   };
 }

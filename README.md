@@ -44,6 +44,18 @@ Copy `.env.example` to `.env` and set:
 npx expo start
 ```
 
+### 5. App icon and splash (for production / App Store)
+
+The red square you may see when the app loads in Expo Go comes from the **splash screen image** (`assets/splash-icon.png`) or **app icon** (`assets/icon.png`). Those assets are placeholders.
+
+**Before releasing to the App Store or Play Store**, replace them with your own designs:
+
+- **`assets/icon.png`** – App icon (1024×1024 for iOS; used by Expo for other sizes).
+- **`assets/splash-icon.png`** – Shown while the app loads (e.g. a centered logo; keep it simple so it works on light and dark).
+- **`assets/adaptive-icon.png`** – Android adaptive icon foreground (1024×1024; the outer 25% can be masked).
+
+Splash and icon are configured in `app.json` (`expo.icon`, `expo.splash`, `expo.android.adaptiveIcon`). After replacing the files, rebuild (e.g. `eas build` or `expo prebuild`). The red square will not appear in production if the assets are valid.
+
 ## Stack
 
 - Expo Router, Supabase (`@supabase/supabase-js`), `expo-secure-store`, `expo-image-picker`, `expo-file-system`, `@tanstack/react-query`, `react-native-url-polyfill`

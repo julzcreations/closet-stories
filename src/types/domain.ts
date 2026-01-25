@@ -27,4 +27,6 @@ export interface Outfit {
   createdAt: string;
   /** Populated when needed. */
   itemIds?: string[];
+  /** First linked clothing item's image; set by listOutfits. */
+  imageUrl?: string | null;
 }

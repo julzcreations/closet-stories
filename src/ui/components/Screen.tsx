@@ -37,7 +37,7 @@ export function Screen({
     () =>
       StyleSheet.create({
         root: { flex: 1, backgroundColor: theme.colors.background.primary },
-        content: { flexGrow: 1, padding: theme.spacing.md },
+        content: { flexGrow: 1, paddingTop: theme.spacing.sm, paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.md },
         centered: { flex: 1, justifyContent: "center" as const, alignItems: "center" as const, padding: theme.spacing.lg },
         centeredText: { color: theme.colors.text.secondary, marginTop: theme.spacing.sm },
         errorText: { color: theme.colors.error, textAlign: "center" as const },

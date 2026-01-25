@@ -17,7 +17,7 @@ export function FAB({ onPress, icon = "add", style, hitSlop = 12 }: FABProps) {
 
   return (
     <Pressable onPress={onPress} hitSlop={hitSlop} style={[base, style]}>
-      <Ionicons name={icon} size={28} color={theme.colors.text.inverse} />
+      <Ionicons name={icon} size={28} color={theme.colors.onPrimary} />
     </Pressable>
   );
 }

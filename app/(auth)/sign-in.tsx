@@ -19,9 +19,11 @@ export default function SignInScreen() {
         container: { flex: 1, backgroundColor: theme.colors.background.primary, justifyContent: "center" as const },
         content: { padding: theme.spacing.lg },
         title: { ...theme.typography.display, color: theme.colors.text.primary, marginBottom: theme.spacing.xs },
-        subtitle: { fontSize: 15, color: theme.colors.text.secondary, marginBottom: theme.spacing.xl },
+        subtitle: { fontSize: 15, fontWeight: "400" as const, color: theme.colors.text.secondary, marginBottom: theme.spacing.xl },
         card: { marginBottom: theme.spacing.md },
         oauthCard: { opacity: 0.7 },
+        comingSoonTitle: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.sm },
+        oauthBtn: { marginTop: theme.spacing.xs },
         helper: { ...theme.typography.caption, color: theme.colors.text.secondary, marginTop: theme.spacing.sm, textAlign: "center" as const },
       }),
     [theme]
@@ -77,17 +79,19 @@ export default function SignInScreen() {
         </Card>
 
         <Card style={[s.card, s.oauthCard]}>
+          <Text style={s.comingSoonTitle}>Coming soon</Text>
           <Button
-            title="Continue with Google (Coming soon)"
+            title="Continue with Google"
             onPress={() => {}}
             variant="secondary"
             disabled
           />
           <Button
-            title="Continue with SMS (Coming soon)"
+            title="Continue with SMS"
             onPress={() => {}}
             variant="secondary"
             disabled
+            style={s.oauthBtn}
           />
         </Card>
       </View>

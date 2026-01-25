@@ -19,7 +19,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const theme = useMemo<Theme>(() => {
     const colors = isDark ? darkPalette : lightPalette;
-    const components = createComponentStyles(colors, typography, spacing, radius, shadows);
+    const components = createComponentStyles(colors, typography, spacing, radius, shadows, isDark);
     return {
       colors,
       typography,
