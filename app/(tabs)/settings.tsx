@@ -1,15 +1,32 @@
+import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/state/auth";
 import { Button, Card } from "@/ui/components";
-import { spacing, colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { OAUTH_GOOGLE_ENABLED } from "@/types/constants";
 
 export default function SettingsScreen() {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
   const router = useRouter();
+
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        container: { flex: 1, backgroundColor: theme.colors.background.primary, padding: theme.spacing.md },
+        title: { ...theme.typography.heading, color: theme.colors.text.primary, marginBottom: theme.spacing.lg },
+        card: { marginBottom: theme.spacing.md },
+        label: { fontSize: 12, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        value: { ...theme.typography.body, color: theme.colors.text.primary },
+        comingSoon: { fontSize: 12, color: theme.colors.text.secondary, textAlign: "center" as const, marginTop: theme.spacing.xs },
+        comingSoonCard: { ...theme.typography.label, color: theme.colors.text.secondary, textAlign: "center" as const },
+        signOut: { marginTop: theme.spacing.xl },
+      }),
+    [theme]
+  );
 
   async function handleSignOut() {
     await signOut();
@@ -17,7 +34,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={[s.container, { paddingTop: insets.top + spacing.md }]}>
+    <View style={[s.container, { paddingTop: insets.top + theme.spacing.md }]}>
       <Text style={s.title}>Settings</Text>
 
       <Card style={s.card}>
@@ -40,14 +57,3 @@ export default function SettingsScreen() {
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
-  title: { fontSize: 24, fontWeight: "700", color: colors.text, marginBottom: spacing.lg },
-  card: { marginBottom: spacing.md },
-  label: { fontSize: 12, color: colors.textMuted, marginBottom: spacing.xs },
-  value: { fontSize: 16, color: colors.text },
-  comingSoon: { fontSize: 12, color: colors.textMuted, textAlign: "center", marginTop: spacing.xs },
-  comingSoonCard: { fontSize: 14, color: colors.textMuted, textAlign: "center" },
-  signOut: { marginTop: spacing.xl },
-});

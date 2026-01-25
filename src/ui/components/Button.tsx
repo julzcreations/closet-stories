@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   TouchableOpacity,
   Text,
@@ -7,7 +7,7 @@ import {
   ViewStyle,
   TextStyle,
 } from "react-native";
-import { spacing, radius, colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -30,7 +30,25 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const theme = useTheme();
   const isDisabled = disabled || loading;
+
+  const styles = useMemo(() => {
+    const c = theme.components.button;
+    return StyleSheet.create({
+      base: c.base,
+      primary: c.primary,
+      secondary: c.secondary,
+      ghost: c.ghost,
+      danger: c.danger,
+      disabled: c.disabled,
+      text: c.text,
+      text_primary: c.text_primary,
+      text_secondary: c.text_secondary,
+      text_ghost: c.text_ghost,
+      text_danger: c.text_danger,
+    });
+  }, [theme]);
 
   return (
     <TouchableOpacity
@@ -45,31 +63,10 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" || variant === "danger" ? "#fff" : colors.primary} />
+        <ActivityIndicator color={variant === "primary" || variant === "danger" ? theme.colors.text.inverse : theme.colors.primary} />
       ) : (
         <Text style={[styles.text, styles[`text_${variant}`], textStyle]}>{title}</Text>
       )}
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 48,
-  },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border },
-  ghost: { backgroundColor: "transparent" },
-  danger: { backgroundColor: colors.error },
-  disabled: { opacity: 0.5 },
-  text: { fontSize: 16, fontWeight: "600" },
-  text_primary: { color: "#fff" },
-  text_secondary: { color: colors.text },
-  text_ghost: { color: colors.primary },
-  text_danger: { color: "#fff" },
-});

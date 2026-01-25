@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { spacing, colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { Button } from "./Button";
 
 interface ScreenProps {
@@ -30,18 +30,32 @@ export function Screen({
   style,
   scroll = true,
 }: ScreenProps) {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
+
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        root: { flex: 1, backgroundColor: theme.colors.background.primary },
+        content: { flexGrow: 1, padding: theme.spacing.md },
+        centered: { flex: 1, justifyContent: "center" as const, alignItems: "center" as const, padding: theme.spacing.lg },
+        centeredText: { color: theme.colors.text.secondary, marginTop: theme.spacing.sm },
+        errorText: { color: theme.colors.error, textAlign: "center" as const },
+        emptyText: { color: theme.colors.text.secondary, textAlign: "center" as const },
+      }),
+    [theme]
+  );
 
   const Wrapper = scroll ? ScrollView : View;
   const wrapperProps = scroll
-    ? { contentContainerStyle: [s.content, { paddingBottom: insets.bottom + spacing.lg }], showsVerticalScrollIndicator: false }
-    : { style: [s.content, { paddingBottom: insets.bottom + spacing.lg }] };
+    ? { contentContainerStyle: [s.content, { paddingBottom: insets.bottom + theme.spacing.lg }], showsVerticalScrollIndicator: false }
+    : { style: [s.content, { paddingBottom: insets.bottom + theme.spacing.lg }] };
 
   if (loading) {
     return (
       <View style={[s.root, { paddingTop: insets.top }, style]}>
         <View style={s.centered}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text style={s.centeredText}>Loading…</Text>
         </View>
       </View>
@@ -53,7 +67,7 @@ export function Screen({
       <View style={[s.root, { paddingTop: insets.top }, style]}>
         <View style={s.centered}>
           <Text style={s.errorText}>{error}</Text>
-          {onRetry && <Button title="Try again" onPress={onRetry} style={{ marginTop: spacing.md }} />}
+          {onRetry && <Button title="Try again" onPress={onRetry} style={{ marginTop: theme.spacing.md }} />}
         </View>
       </View>
     );
@@ -75,12 +89,3 @@ export function Screen({
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, padding: spacing.md },
-  centered: { flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.lg },
-  centeredText: { color: colors.textMuted, marginTop: spacing.sm },
-  errorText: { color: colors.error, textAlign: "center" },
-  emptyText: { color: colors.textMuted, textAlign: "center" },
-});

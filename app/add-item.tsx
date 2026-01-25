@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -6,12 +6,13 @@ import { useAuth } from "@/state/auth";
 import { useCreateClothingItem } from "@/features/closet/hooks";
 import { uploadClothingImageAsync } from "@/lib/storage";
 import { getErrorMessage } from "@/lib/errors";
-import { Button, Input, Screen } from "@/ui/components";
-import { spacing, radius, colors } from "@/lib/theme";
+import { Button, Input, Screen, Tag } from "@/ui/components";
+import { useTheme } from "@/lib/theme";
 import { CATEGORIES } from "@/types/constants";
 import { MOODS, isMoodKey, type MoodKey } from "@/types/moods";
 
 export default function AddItemScreen() {
+  const theme = useTheme();
   const { user } = useAuth();
   const router = useRouter();
   const create = useCreateClothingItem();
@@ -22,6 +23,24 @@ export default function AddItemScreen() {
   const [color, setColor] = useState("");
   const [moodKeys, setMoodKeys] = useState<MoodKey[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        headerRow: { flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "space-between" as const, marginBottom: theme.spacing.md },
+        title: { ...theme.typography.heading, color: theme.colors.text.primary },
+        cancelBtn: { paddingVertical: theme.spacing.xs, paddingHorizontal: theme.spacing.sm },
+        cancelText: { fontSize: 16, color: theme.colors.primary },
+        photoBtn: { marginBottom: theme.spacing.md },
+        row: { marginBottom: theme.spacing.md },
+        label: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        chips: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.xs, marginBottom: theme.spacing.sm },
+        helper: { fontSize: 12, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        err: { color: theme.colors.error, marginBottom: theme.spacing.sm },
+        save: { marginTop: theme.spacing.md },
+      }),
+    [theme]
+  );
 
   function toggleMood(key: string) {
     if (!isMoodKey(key)) return;
@@ -84,15 +103,9 @@ export default function AddItemScreen() {
       <Input label="Name (optional)" value={name} onChangeText={setName} placeholder="e.g. White tee" />
       <View style={s.row}>
         <Text style={s.label}>Category</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.xs }}>
           {CATEGORIES.map((c) => (
-            <Pressable
-              key={c}
-              onPress={() => setCategory(c)}
-              style={[s.chip, category === c && s.chipActive]}
-            >
-              <Text style={[s.chipText, category === c && s.chipTextActive]}>{c}</Text>
-            </Pressable>
+            <Tag key={c} label={c} active={category === c} onPress={() => setCategory(c)} />
           ))}
         </ScrollView>
       </View>
@@ -101,15 +114,9 @@ export default function AddItemScreen() {
       <View style={s.row}>
         <Text style={s.label}>Vibe (optional)</Text>
         <Text style={s.helper}>Pick vibes to power future outfit suggestions ✨</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.xs }}>
           {MOODS.map((m) => (
-            <Pressable
-              key={m.key}
-              onPress={() => toggleMood(m.key)}
-              style={[s.chip, moodKeys.includes(m.key) && s.chipActive]}
-            >
-              <Text style={[s.chipText, moodKeys.includes(m.key) && s.chipTextActive]}>{m.emoji} {m.label}</Text>
-            </Pressable>
+            <Tag key={m.key} label={`${m.emoji} ${m.label}`} active={moodKeys.includes(m.key)} onPress={() => toggleMood(m.key)} />
           ))}
         </ScrollView>
       </View>
@@ -120,21 +127,3 @@ export default function AddItemScreen() {
     </Screen>
   );
 }
-
-const s = StyleSheet.create({
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.md },
-  title: { fontSize: 22, fontWeight: "700", color: colors.text },
-  cancelBtn: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  cancelText: { fontSize: 16, color: colors.primary },
-  photoBtn: { marginBottom: spacing.md },
-  row: { marginBottom: spacing.md },
-  label: { fontSize: 14, color: colors.textMuted, marginBottom: spacing.xs },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginBottom: spacing.sm },
-  chip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 13, color: colors.textMuted },
-  chipTextActive: { color: "#fff" },
-  helper: { fontSize: 12, color: colors.textMuted, marginBottom: spacing.xs },
-  err: { color: colors.error, marginBottom: spacing.sm },
-  save: { marginTop: spacing.md },
-});

@@ -5,6 +5,7 @@ import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import { AuthProvider } from "@/state/auth";
+import { ThemeProvider } from "@/lib/theme/ThemeContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,7 +19,9 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClient}>
-        <Stack screenOptions={{ headerShown: false }} />
+        <ThemeProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ThemeProvider>
       </QueryClientProvider>
     </AuthProvider>
   );

@@ -1,16 +1,31 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { sendOtp } from "@/features/auth/repo";
 import { getErrorMessage } from "@/lib/errors";
 import { Button, Input, Card } from "@/ui/components";
-import { spacing, colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 export default function SignInScreen() {
+  const theme = useTheme();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        container: { flex: 1, backgroundColor: theme.colors.background.primary, justifyContent: "center" as const },
+        content: { padding: theme.spacing.lg },
+        title: { ...theme.typography.display, color: theme.colors.text.primary, marginBottom: theme.spacing.xs },
+        subtitle: { fontSize: 15, color: theme.colors.text.secondary, marginBottom: theme.spacing.xl },
+        card: { marginBottom: theme.spacing.md },
+        oauthCard: { opacity: 0.7 },
+        helper: { ...theme.typography.caption, color: theme.colors.text.secondary, marginTop: theme.spacing.sm, textAlign: "center" as const },
+      }),
+    [theme]
+  );
 
   async function handleSendCode() {
     const e = email.trim().toLowerCase();
@@ -79,13 +94,3 @@ export default function SignInScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: "center" },
-  content: { padding: spacing.lg },
-  title: { fontSize: 28, fontWeight: "700", color: colors.text, marginBottom: spacing.xs },
-  subtitle: { fontSize: 15, color: colors.textMuted, marginBottom: spacing.xl },
-  card: { marginBottom: spacing.md },
-  oauthCard: { opacity: 0.7 },
-  helper: { fontSize: 13, color: colors.textMuted, marginTop: spacing.sm, textAlign: "center" },
-});

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { View, Text, StyleSheet, Pressable, Image, Dimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -5,22 +6,42 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/state/auth";
 import { useClosetItems } from "@/features/closet/hooks";
 import { getErrorMessage } from "@/lib/errors";
-import { Screen, Card } from "@/ui/components";
-import { spacing, radius, colors } from "@/lib/theme";
+import { Screen, Card, FAB, Tag } from "@/ui/components";
+import { useTheme } from "@/lib/theme";
 import { CATEGORIES } from "@/types/constants";
 import { useState } from "react";
 
 const COLS = 2;
-const GAP = spacing.md;
-const { width } = Dimensions.get("window");
-const itemSize = (width - spacing.md * 2 - GAP * (COLS - 1)) / COLS;
 
 export default function ClosetScreen() {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [category, setCategory] = useState<string | null>("All");
   const { data: items, isLoading, error, refetch } = useClosetItems(user?.id, category);
   const router = useRouter();
+
+  const GAP = theme.spacing.md;
+  const { width } = Dimensions.get("window");
+  const itemSize = (width - theme.spacing.md * 2 - GAP * (COLS - 1)) / COLS;
+
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        header: { flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "space-between" as const, paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.sm },
+        title: { ...theme.typography.heading, color: theme.colors.text.primary },
+        filterRow: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.xs, paddingHorizontal: theme.spacing.md, marginBottom: theme.spacing.md },
+        emptyWrap: { flex: 1, justifyContent: "center" as const, alignItems: "center" as const, padding: theme.spacing.xl },
+        emptyText: { fontSize: 15, color: theme.colors.text.secondary, textAlign: "center" as const },
+        grid: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.md, paddingHorizontal: theme.spacing.md },
+        item: { width: itemSize },
+        itemCard: { padding: 0, overflow: "hidden" as const },
+        itemImage: { width: "100%", aspectRatio: 1, borderRadius: theme.radius.md },
+        itemPlaceholder: { width: "100%", aspectRatio: 1, backgroundColor: theme.colors.surface.elevated, alignItems: "center" as const, justifyContent: "center" as const, borderRadius: theme.radius.md },
+        itemLabel: { ...theme.typography.caption, color: theme.colors.text.primary, padding: theme.spacing.xs, textAlign: "center" as const },
+      }),
+    [theme, itemSize]
+  );
 
   return (
     <Screen
@@ -28,26 +49,14 @@ export default function ClosetScreen() {
       error={error ? getErrorMessage(error) : null}
       onRetry={refetch}
     >
-      <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
+      <View style={[s.header, { paddingTop: insets.top + theme.spacing.sm }]}>
         <Text style={s.title}>Closet</Text>
-        <Pressable
-          onPress={() => router.push("/add-item")}
-          style={s.fab}
-          hitSlop={12}
-        >
-          <Ionicons name="add" size={28} color="#fff" />
-        </Pressable>
+        <FAB onPress={() => router.push("/add-item")} />
       </View>
 
       <View style={s.filterRow}>
         {["All", ...CATEGORIES].map((c) => (
-          <Pressable
-            key={c}
-            onPress={() => setCategory(c)}
-            style={[s.chip, category === c && s.chipActive]}
-          >
-            <Text style={[s.chipText, category === c && s.chipTextActive]}>{c}</Text>
-          </Pressable>
+          <Tag key={c} label={c} active={category === c} onPress={() => setCategory(c)} />
         ))}
       </View>
 
@@ -68,7 +77,7 @@ export default function ClosetScreen() {
                 <Image source={{ uri: it.imageUrl }} style={s.itemImage} resizeMode="cover" />
               ) : (
                 <View style={s.itemPlaceholder}>
-                  <Ionicons name="shirt-outline" size={40} color={colors.textMuted} />
+                  <Ionicons name="shirt-outline" size={40} color={theme.colors.text.secondary} />
                 </View>
               )}
               <Text style={s.itemLabel} numberOfLines={1}>
@@ -82,22 +91,3 @@ export default function ClosetScreen() {
     </Screen>
   );
 }
-
-const s = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
-  title: { fontSize: 24, fontWeight: "700", color: colors.text },
-  fab: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
-  filterRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, paddingHorizontal: spacing.md, marginBottom: spacing.md },
-  emptyWrap: { flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.xl },
-  emptyText: { fontSize: 15, color: colors.textMuted, textAlign: "center" },
-  chip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 13, color: colors.textMuted },
-  chipTextActive: { color: "#fff" },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingHorizontal: spacing.md },
-  item: { width: itemSize },
-  itemCard: { padding: 0, overflow: "hidden" },
-  itemImage: { width: "100%", aspectRatio: 1, borderRadius: radius.md },
-  itemPlaceholder: { width: "100%", aspectRatio: 1, backgroundColor: colors.surfaceElevated, alignItems: "center", justifyContent: "center", borderRadius: radius.md },
-  itemLabel: { fontSize: 13, color: colors.text, padding: spacing.xs, textAlign: "center" },
-});

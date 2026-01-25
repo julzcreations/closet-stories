@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, StyleSheet, StyleProp, ViewStyle } from "react-native";
-import { spacing, radius, colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 interface CardProps {
   children: React.ReactNode;
@@ -8,15 +8,8 @@ interface CardProps {
 }
 
 export function Card({ children, style }: CardProps) {
-  return <View style={[styles.card, style]}>{children}</View>;
-}
+  const theme = useTheme();
+  const cardStyle = useMemo(() => theme.components.card.base, [theme]);
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-});
+  return <View style={[cardStyle, style]}>{children}</View>;
+}

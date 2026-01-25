@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, Image, Alert, Pressable, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,10 +7,11 @@ import { useClothingItem, useDeleteClothingItem, useUpdateClothingItem, useUpdat
 import { getErrorMessage } from "@/lib/errors";
 import { MOODS, getMoodByKey, isMoodKey, type MoodKey } from "@/types/moods";
 import { CATEGORIES } from "@/types/constants";
-import { Screen, Button, Input } from "@/ui/components";
-import { spacing, radius, colors } from "@/lib/theme";
+import { Screen, Button, Input, Tag } from "@/ui/components";
+import { useTheme } from "@/lib/theme";
 
 export default function ItemDetailScreen() {
+  const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -88,6 +89,45 @@ export default function ItemDetailScreen() {
     ]);
   }
 
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        headerRow: { flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "space-between" as const, paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.sm },
+        backBtn: { paddingVertical: theme.spacing.xs, paddingHorizontal: theme.spacing.sm },
+        backText: { fontSize: 16, color: theme.colors.primary },
+        editBtn: { paddingVertical: theme.spacing.xs, paddingHorizontal: theme.spacing.sm },
+        editText: { fontSize: 16, color: theme.colors.primary },
+        content: { padding: theme.spacing.md },
+        imageWrap: { width: "100%", aspectRatio: 1.25, borderRadius: theme.radius.md, overflow: "hidden" as const, backgroundColor: theme.colors.surface.elevated },
+        image: { width: "100%", height: "100%", backgroundColor: theme.colors.surface.elevated },
+        placeholder: { width: "100%", height: "100%", backgroundColor: theme.colors.surface.elevated },
+        categoryOverlay: { position: "absolute" as const, bottom: 0, left: 0, right: 0, backgroundColor: theme.colors.overlay.scrim, paddingVertical: theme.spacing.sm, paddingHorizontal: theme.spacing.md },
+        overlayChips: { flexGrow: 0 },
+        categoryPill: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.overlay.onScrim },
+        meta: { marginTop: theme.spacing.sm },
+        name: { fontSize: 20, fontWeight: "600" as const, color: theme.colors.text.primary },
+        metaText: { fontSize: 15, color: theme.colors.text.secondary, marginTop: theme.spacing.xs },
+        worn: { fontSize: 14, color: theme.colors.primary, marginTop: theme.spacing.sm },
+        editForm: { marginTop: theme.spacing.sm },
+        row: { marginTop: theme.spacing.sm },
+        label: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        chips: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.xs, marginBottom: theme.spacing.sm },
+        err: { color: theme.colors.error, marginTop: theme.spacing.sm },
+        editActions: { flexDirection: "row" as const, gap: theme.spacing.sm, alignItems: "center" as const, marginTop: theme.spacing.md },
+        saveBtn: { marginRight: theme.spacing.sm },
+        deleteBtn: { marginTop: theme.spacing.lg },
+        vibesSection: { marginTop: theme.spacing.md },
+        vibesLabel: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        chipRow: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.xs, marginBottom: theme.spacing.xs },
+        muted: { ...theme.typography.caption, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        editVibesBtn: { alignSelf: "flex-start" as const, marginTop: 2 },
+        chipScroll: { flexDirection: "row" as const, marginBottom: theme.spacing.sm },
+        vibesActions: { flexDirection: "row" as const, gap: theme.spacing.sm, alignItems: "center" as const },
+        vibesSave: { marginRight: theme.spacing.sm },
+      }),
+    [theme]
+  );
+
   return (
     <Screen
       loading={isLoading}
@@ -97,7 +137,7 @@ export default function ItemDetailScreen() {
     >
       {item && (
         <View>
-          <View style={[s.headerRow, { paddingTop: insets.top + spacing.sm }]}>
+          <View style={[s.headerRow, { paddingTop: insets.top + theme.spacing.sm }]}>
             <Pressable onPress={() => router.back()} hitSlop={8} style={s.backBtn}>
               <Text style={s.backText}>Back</Text>
             </Pressable>
@@ -117,15 +157,9 @@ export default function ItemDetailScreen() {
               )}
               <View style={s.categoryOverlay}>
                 {isEditing ? (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.overlayChips} contentContainerStyle={s.overlayChipsContent}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.overlayChips} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.xs }}>
                     {CATEGORIES.map((c) => (
-                      <Pressable
-                        key={c}
-                        onPress={() => setDraftCategory(c)}
-                        style={[s.overlayChip, draftCategory === c && s.overlayChipActive]}
-                      >
-                        <Text style={[s.overlayChipText, draftCategory === c && s.overlayChipTextActive]}>{c}</Text>
-                      </Pressable>
+                      <Tag key={c} label={c} active={draftCategory === c} onPress={() => setDraftCategory(c)} onOverlay />
                     ))}
                   </ScrollView>
                 ) : item.category ? (
@@ -140,15 +174,9 @@ export default function ItemDetailScreen() {
                 <Input label="Color" value={draftColor} onChangeText={setDraftColor} placeholder="e.g. Navy" />
                 <View style={s.row}>
                   <Text style={s.label}>Vibes</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chips} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.xs }}>
                     {MOODS.map((m) => (
-                      <Pressable
-                        key={m.key}
-                        onPress={() => toggleDraftMood(m.key)}
-                        style={[s.chip, draftMoodKeys.includes(m.key) && s.chipActive]}
-                      >
-                        <Text style={[s.chipText, draftMoodKeys.includes(m.key) && s.chipTextActive]}>{m.emoji} {m.label}</Text>
-                      </Pressable>
+                      <Tag key={m.key} label={`${m.emoji} ${m.label}`} active={draftMoodKeys.includes(m.key)} onPress={() => toggleDraftMood(m.key)} />
                     ))}
                   </ScrollView>
                 </View>
@@ -174,7 +202,7 @@ export default function ItemDetailScreen() {
                         <View style={s.chipRow}>
                           {(item.moodKeys ?? []).map((k) => {
                             const m = getMoodByKey(k);
-                            return m ? <Text key={k} style={s.vibeChip}>{m.emoji} {m.label}</Text> : null;
+                            return m ? <Tag key={k} label={`${m.emoji} ${m.label}`} /> : null;
                           })}
                         </View>
                       ) : (
@@ -184,15 +212,9 @@ export default function ItemDetailScreen() {
                     </>
                   ) : (
                     <>
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll}>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.xs }}>
                         {MOODS.map((m) => (
-                          <Pressable
-                            key={m.key}
-                            onPress={() => toggleDraftMood(m.key)}
-                            style={[s.chip, draftMoodKeys.includes(m.key) && s.chipActive]}
-                          >
-                            <Text style={[s.chipText, draftMoodKeys.includes(m.key) && s.chipTextActive]}>{m.emoji} {m.label}</Text>
-                          </Pressable>
+                          <Tag key={m.key} label={`${m.emoji} ${m.label}`} active={draftMoodKeys.includes(m.key)} onPress={() => toggleDraftMood(m.key)} />
                         ))}
                       </ScrollView>
                       <View style={s.vibesActions}>
@@ -212,56 +234,3 @@ export default function ItemDetailScreen() {
     </Screen>
   );
 }
-
-const s = StyleSheet.create({
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
-  backBtn: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  backText: { fontSize: 16, color: colors.primary },
-  editBtn: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  editText: { fontSize: 16, color: colors.primary },
-  content: { padding: spacing.md },
-  imageWrap: { width: "100%", aspectRatio: 1.25, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.surfaceElevated },
-  image: { width: "100%", height: "100%", backgroundColor: colors.surfaceElevated },
-  placeholder: { width: "100%", height: "100%", backgroundColor: colors.surfaceElevated },
-  categoryOverlay: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "rgba(0,0,0,0.65)",
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-  },
-  overlayChips: { flexGrow: 0 },
-  overlayChipsContent: { flexDirection: "row", gap: spacing.xs },
-  overlayChip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, backgroundColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.4)" },
-  overlayChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  overlayChipText: { fontSize: 13, color: "rgba(255,255,255,0.95)" },
-  overlayChipTextActive: { color: "#fff" },
-  categoryPill: { fontSize: 13, fontWeight: "600", color: "#fff" },
-  meta: { marginTop: spacing.sm },
-  name: { fontSize: 20, fontWeight: "600", color: colors.text },
-  metaText: { fontSize: 15, color: colors.textMuted, marginTop: spacing.xs },
-  worn: { fontSize: 14, color: colors.primary, marginTop: spacing.sm },
-  editForm: { marginTop: spacing.sm },
-  row: { marginTop: spacing.sm },
-  label: { fontSize: 14, color: colors.textMuted, marginBottom: spacing.xs },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginBottom: spacing.sm },
-  chip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 13, color: colors.textMuted },
-  chipTextActive: { color: "#fff" },
-  err: { color: colors.error, marginTop: spacing.sm },
-  editActions: { flexDirection: "row", gap: spacing.sm, alignItems: "center", marginTop: spacing.md },
-  saveBtn: { marginRight: spacing.sm },
-  deleteBtn: { marginTop: spacing.lg },
-  vibesSection: { marginTop: spacing.md },
-  vibesLabel: { fontSize: 14, color: colors.textMuted, marginBottom: spacing.xs },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginBottom: spacing.xs },
-  vibeChip: { fontSize: 13, color: colors.text, paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  muted: { fontSize: 13, color: colors.textMuted, marginBottom: spacing.xs },
-  editVibesBtn: { alignSelf: "flex-start", marginTop: 2 },
-  chipScroll: { flexDirection: "row", marginBottom: spacing.sm },
-  vibesActions: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },
-  vibesSave: { marginRight: spacing.sm },
-});

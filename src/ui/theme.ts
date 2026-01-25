@@ -1,1 +1,1 @@
-export { spacing, radius, colors } from "@/lib/theme";
+export { spacing, radius, typography, shadows, useTheme, ThemeProvider } from "@/lib/theme";

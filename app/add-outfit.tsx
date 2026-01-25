@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { View, Text, StyleSheet, Pressable, Image, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/state/auth";
 import { useClosetItems } from "@/features/closet/hooks";
 import { useUpsertOutfit } from "@/features/outfits/hooks";
-import { Input, Button, Card } from "@/ui/components";
+import { Input, Button, Tag } from "@/ui/components";
 import { getErrorMessage } from "@/lib/errors";
-import { spacing, radius, colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { MOODS } from "@/types/moods";
 
 function todayDate() {
@@ -16,6 +16,7 @@ function todayDate() {
 }
 
 export default function AddOutfitScreen() {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const router = useRouter();
@@ -27,6 +28,30 @@ export default function AddOutfitScreen() {
   const [notes, setNotes] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+
+  const s = useMemo(
+    () =>
+      StyleSheet.create({
+        container: { flex: 1, backgroundColor: theme.colors.background.primary },
+        content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xxl },
+        headerRow: { flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "space-between" as const, marginBottom: theme.spacing.md },
+        title: { ...theme.typography.heading, color: theme.colors.text.primary },
+        cancelBtn: { paddingVertical: theme.spacing.xs, paddingHorizontal: theme.spacing.sm },
+        cancelText: { fontSize: 16, color: theme.colors.primary },
+        section: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.sm },
+        moodRow: { flexDirection: "row" as const, marginBottom: theme.spacing.md, gap: theme.spacing.sm },
+        itemGrid: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: theme.spacing.sm, marginBottom: theme.spacing.md },
+        item: { width: 80, alignItems: "center" as const, borderRadius: theme.radius.md, borderWidth: 2, borderColor: "transparent" as const, padding: 2 },
+        itemSelected: { borderColor: theme.colors.primary },
+        itemImg: { width: 72, height: 72, borderRadius: theme.radius.sm },
+        itemPlaceholder: { width: 72, height: 72, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surface.elevated },
+        itemLabel: { fontSize: 11, color: theme.colors.text.primary, marginTop: 2, textAlign: "center" as const },
+        muted: { color: theme.colors.text.secondary, marginBottom: theme.spacing.md },
+        err: { color: theme.colors.error, marginBottom: theme.spacing.sm },
+        save: { marginTop: theme.spacing.sm },
+      }),
+    [theme]
+  );
 
   function toggle(id: string) {
     setSelected((s) => {
@@ -55,7 +80,7 @@ export default function AddOutfitScreen() {
   }
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={[s.content, { paddingTop: insets.top + spacing.md }]}>
+    <ScrollView style={s.container} contentContainerStyle={[s.content, { paddingTop: insets.top + theme.spacing.md }]}>
       <View style={s.headerRow}>
         <Text style={s.title}>Add outfit</Text>
         <Pressable onPress={() => router.back()} hitSlop={8} style={s.cancelBtn}>
@@ -66,15 +91,9 @@ export default function AddOutfitScreen() {
       <Input label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
 
       <Text style={s.section}>Mood (optional)</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.moodRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.moodRow} contentContainerStyle={{ flexDirection: "row", gap: theme.spacing.sm }}>
         {MOODS.map((m) => (
-          <Pressable
-            key={m.key}
-            onPress={() => setMood(mood === m.key ? null : m.key)}
-            style={[s.moodChip, mood === m.key && s.moodChipActive]}
-          >
-            <Text style={[s.moodText, mood === m.key && s.moodTextActive]}>{m.emoji} {m.label}</Text>
-          </Pressable>
+          <Tag key={m.key} label={`${m.emoji} ${m.label}`} active={mood === m.key} onPress={() => setMood(mood === m.key ? null : m.key)} />
         ))}
       </ScrollView>
 
@@ -110,27 +129,3 @@ export default function AddOutfitScreen() {
     </ScrollView>
   );
 }
-
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, paddingBottom: spacing.xxl },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.md },
-  title: { fontSize: 22, fontWeight: "700", color: colors.text },
-  cancelBtn: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  cancelText: { fontSize: 16, color: colors.primary },
-  section: { fontSize: 14, color: colors.textMuted, marginBottom: spacing.sm },
-  moodRow: { flexDirection: "row", marginBottom: spacing.md },
-  moodChip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, backgroundColor: colors.surface, marginRight: spacing.sm, borderWidth: 1, borderColor: colors.border },
-  moodChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  moodText: { fontSize: 13, color: colors.textMuted },
-  moodTextActive: { color: "#fff" },
-  itemGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.md },
-  item: { width: 80, alignItems: "center", borderRadius: radius.md, borderWidth: 2, borderColor: "transparent", padding: 2 },
-  itemSelected: { borderColor: colors.primary },
-  itemImg: { width: 72, height: 72, borderRadius: radius.sm },
-  itemPlaceholder: { width: 72, height: 72, borderRadius: radius.sm, backgroundColor: colors.surfaceElevated },
-  itemLabel: { fontSize: 11, color: colors.text, marginTop: 2, textAlign: "center" },
-  muted: { color: colors.textMuted, marginBottom: spacing.md },
-  err: { color: colors.error, marginBottom: spacing.sm },
-  save: { marginTop: spacing.sm },
-});
