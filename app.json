@@ -3,6 +3,11 @@
     "name": "Closet Stories",
     "slug": "closet-stories",
     "version": "1.0.0",
+    "extra": {
+      "eas": {
+        "projectId": "2ca53ad6-3cfc-4f13-9f11-58691337f201"
+      }
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "closet-stories",
