@@ -18,6 +18,8 @@ web-build/
 *.key
 *.mobileprovision
 *.orig.*
+/android
+/ios
 
 # OS
 .DS_Store
