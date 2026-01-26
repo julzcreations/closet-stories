@@ -6,7 +6,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { Button, Input, Screen } from "@/ui/components";
 import { useTheme } from "@/lib/theme";
 
-const RESEND_COOLDOWN_SEC = 15;
+const RESEND_COOLDOWN_SEC = 60;
 
 export default function VerifyCodeScreen() {
   const theme = useTheme();
