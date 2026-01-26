@@ -1,4 +1,4 @@
-# Closet Canvas
+# Closet Stories
 
 Expo (React Native) + TypeScript app for your closet and outfits. Auth via Email OTP (6-digit code), Supabase (Auth + Postgres + Storage).
 

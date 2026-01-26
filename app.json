@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Closet Canvas",
-    "slug": "closet-canvas",
+    "name": "Closet Stories",
+    "slug": "closet-stories",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "closet-canvas",
+    "scheme": "closet-stories",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -31,7 +31,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Closet Canvas to access your photos to add clothing items."
+          "photosPermission": "Allow Closet Stories to access your photos to add clothing items."
         }
       ]
     ]

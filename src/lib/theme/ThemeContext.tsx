@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useMemo } from "react";
-import { useColorScheme } from "react-native";
 import {
   darkPalette,
   lightPalette,
@@ -13,10 +12,10 @@ import {
 
 const ThemeContext = createContext<Theme | null>(null);
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark" || colorScheme == null;
+/** MVP: always light. darkPalette + isDark in createComponentStyles stay so we can add an in-app theme toggle (e.g. Settings) later. */
+const isDark = false;
 
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useMemo<Theme>(() => {
     const colors = isDark ? darkPalette : lightPalette;
     const components = createComponentStyles(colors, typography, spacing, radius, shadows, isDark);

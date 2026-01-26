@@ -54,8 +54,8 @@ export default function SignInScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={s.content}>
-        <Text style={s.title}>Closet Canvas</Text>
-        <Text style={s.subtitle}>Your closet is your canvas.</Text>
+        <Text style={s.title}>Closet Stories</Text>
+        <Text style={s.subtitle}>Your style, your stories.</Text>
 
         <Card style={s.card}>
           <Input

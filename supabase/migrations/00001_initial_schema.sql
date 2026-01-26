@@ -1,4 +1,4 @@
--- Closet Canvas: tables and RLS for clothing_items, outfits, outfit_items.
+-- Closet Stories: tables and RLS for clothing_items, outfits, outfit_items.
 -- Run this in Supabase SQL Editor (or use: supabase db push) if you see errors
 -- like "relation \"clothing_items\" does not exist" or "row-level security".
 
