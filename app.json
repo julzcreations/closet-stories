@@ -15,7 +15,8 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.julieyue.closetstories.app"
+      "bundleIdentifier": "com.julieyue.closetstories.app",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
