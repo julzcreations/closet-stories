@@ -15,14 +15,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.closetcanvas.app"
+      "bundleIdentifier": "com.julieyue.closetstories.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#e2cfe6"
       },
-      "package": "com.closetcanvas.app"
+      "package": "com.julieyue.closetstories.app"
     },
     "plugins": [
       "expo-asset",
