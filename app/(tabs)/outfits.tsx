@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { View, Text, StyleSheet, Pressable, Image } from "react-native";
+import { View, Text, StyleSheet, Pressable, Image, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/state/auth";
-import { useOutfits } from "@/features/outfits/hooks";
+import { useOutfits, useDeleteOutfit } from "@/features/outfits/hooks";
 import { getErrorMessage } from "@/lib/errors";
 import { getMoodByKey } from "@/types/moods";
 import { Screen, Card, FAB } from "@/ui/components";
@@ -25,6 +25,18 @@ export default function OutfitsScreen() {
   const { user } = useAuth();
   const router = useRouter();
   const { data: outfits, isLoading, error, refetch } = useOutfits(user?.id);
+  const del = useDeleteOutfit();
+
+  function handleDeleteOutfit(o: { id: string; date: string }) {
+    Alert.alert("Delete entry", "Remove this journal entry? This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => del.mutate({ id: o.id, userId: user!.id }),
+      },
+    ]);
+  }
 
   const s = useMemo(
     () =>
@@ -80,6 +92,9 @@ export default function OutfitsScreen() {
                     <View style={s.editRow}>
                       <Pressable onPress={() => router.push(`/add-outfit?editId=${o.id}`)} style={s.editIcon} hitSlop={8}>
                         <Ionicons name="pencil" size={18} color={theme.colors.text.secondary} />
+                      </Pressable>
+                      <Pressable onPress={() => handleDeleteOutfit(o)} style={s.editIcon} hitSlop={8} disabled={del.isPending}>
+                        <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
                       </Pressable>
                       {m ? (
                         <View style={s.vibePill}>

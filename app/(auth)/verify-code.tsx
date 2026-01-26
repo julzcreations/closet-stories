@@ -29,16 +29,17 @@ export default function VerifyCodeScreen() {
     return () => clearInterval(t);
   }, [resendCooldownSec]);
 
-  async function handleVerify() {
-    const c = code.replace(/\D/g, "");
-    if (c.length !== 6) {
+  async function handleVerify(codeOverride?: string) {
+    if (loading) return;
+    const raw = (codeOverride ?? code).replace(/\D/g, "");
+    if (raw.length !== 6) {
       setError("Enter the 6-digit code from your email");
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      const { error: err } = await verifyOtp(email, c);
+      const { error: err } = await verifyOtp(email, raw);
       if (err) throw new Error(err.message);
       router.replace("/(tabs)/closet");
     } catch {
@@ -90,12 +91,19 @@ export default function VerifyCodeScreen() {
         <Input
           label="Code"
           value={code}
-          onChangeText={(t) => { setCode(t.replace(/\D/g, "").slice(0, 6)); setError(null); }}
+          onChangeText={(t) => {
+            const next = t.replace(/\D/g, "").slice(0, 6);
+            setCode(next);
+            setError(null);
+            if (next.length === 6) handleVerify(next);
+          }}
           placeholder="000000"
           keyboardType="number-pad"
           maxLength={6}
           error={error ?? undefined}
           editable={!loading}
+          returnKeyType="done"
+          onSubmitEditing={() => handleVerify()}
         />
 
         <Button

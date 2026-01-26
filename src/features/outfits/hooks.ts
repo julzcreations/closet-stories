@@ -57,3 +57,13 @@ export function useUpsertOutfit() {
     },
   });
 }
+
+export function useDeleteOutfit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: { id: string; userId: string }) => repo.deleteOutfit(p.id, p.userId),
+    onSuccess: (_, v) => {
+      qc.invalidateQueries({ queryKey: outfitKeys.all(v.userId) });
+    },
+  });
+}

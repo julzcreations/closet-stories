@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable, Image, ScrollView, Platform, Modal } from "react-native";
+import { View, Text, StyleSheet, Pressable, Image, ScrollView, Platform, Modal, KeyboardAvoidingView } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -52,7 +52,7 @@ export default function AddOutfitScreen() {
       setMood(editOutfit.mood || null);
       setNotes(editOutfit.notes || "");
       const ids = editOutfit.itemIds ?? [];
-      setSelected(new Set(ids[0] ? [ids[0]] : []));
+      setSelected(new Set(ids));
     }
   }, [editOutfit]);
 
@@ -126,8 +126,10 @@ export default function AddOutfitScreen() {
 
   function toggle(id: string) {
     setSelected((prev) => {
-      if (prev.has(id)) return new Set<string>();
-      return new Set([id]);
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   }
 
@@ -160,7 +162,13 @@ export default function AddOutfitScreen() {
   }
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={[s.content, { paddingTop: insets.top + theme.spacing.sm }]}>
+    <KeyboardAvoidingView style={s.container} behavior="padding" keyboardVerticalOffset={0}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[s.content, { paddingTop: insets.top + theme.spacing.sm, paddingBottom: 320 }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
       <View style={s.headerRow}>
         <Pressable onPress={() => router.back()} hitSlop={8} style={s.backBtn}>
           <Text style={s.backText}>Back</Text>
@@ -185,6 +193,7 @@ export default function AddOutfitScreen() {
             if (d) setDate(d.toISOString().slice(0, 10));
             setShowDatePicker(false);
           }}
+          positiveButton={{ textColor: theme.colors.brown700 }}
         />
       )}
       {showDatePicker && Platform.OS === "ios" && (
@@ -196,6 +205,8 @@ export default function AddOutfitScreen() {
                 mode="date"
                 display="spinner"
                 onChange={(_, d) => { if (d) setDate(d.toISOString().slice(0, 10)); }}
+                accentColor={theme.colors.brown700}
+                textColor={theme.colors.brown700}
               />
               <Button title="Done" onPress={() => setShowDatePicker(false)} />
             </Pressable>
@@ -244,6 +255,8 @@ export default function AddOutfitScreen() {
           onChangeText={setNotes}
           placeholder="e.g. Coffee with Sarah"
           multiline
+          returnKeyType="done"
+          onSubmitEditing={handleSave}
         />
         <View style={s.moodRow}>
           {MOODS.map((m) => (
@@ -255,6 +268,7 @@ export default function AddOutfitScreen() {
       {error ? <Text style={s.err}>{error}</Text> : null}
 
       <Button title="Save to Archive" onPress={handleSave} loading={mutate.isPending} disabled={mutate.isPending} style={s.save} />
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

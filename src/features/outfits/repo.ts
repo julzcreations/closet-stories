@@ -141,3 +141,8 @@ export async function upsertOutfit(
 
   return rowToOutfit(outfit as OutfitRow, p.itemIds);
 }
+
+export async function deleteOutfit(id: string, userId: string): Promise<void> {
+  const { error } = await supabase.from("outfits").delete().eq("id", id).eq("user_id", userId);
+  if (error) throw error;
+}
