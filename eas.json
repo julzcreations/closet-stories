@@ -15,7 +15,7 @@
       }
     },
     "production": {
-      "distribution": "app-store",
+      "distribution": "store",
       "developmentClient": false,
       "autoIncrement": true
     }
