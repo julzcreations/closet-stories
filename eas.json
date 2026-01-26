@@ -15,8 +15,9 @@
       }
     },
     "production": {
-      "autoIncrement": true,
-      "appVersionSource": "remote"
+      "distribution": "app-store",
+      "developmentClient": false,
+      "autoIncrement": true
     }
   },
   "submit": {
