@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.julieyue.closetstories.app",
+      "bundleIdentifier": "com.julieyue.closetstories",
       "buildNumber": "1"
     },
     "android": {
@@ -23,7 +23,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#e2cfe6"
       },
-      "package": "com.julieyue.closetstories.app"
+      "package": "com.julieyue.closetstories"
     },
     "plugins": [
       "expo-asset",
