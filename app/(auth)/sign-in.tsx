@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { useRouter } from "expo-router";
-import { sendOtp } from "@/features/auth/repo";
+import { sendOtp, APPLE_REVIEWER_EMAIL } from "@/features/auth/repo";
 import { getErrorMessage } from "@/lib/errors";
 import { Button, Input, Card } from "@/ui/components";
 import { useTheme } from "@/lib/theme";
@@ -38,6 +38,10 @@ export default function SignInScreen() {
     setError(null);
     setLoading(true);
     try {
+      if (e === APPLE_REVIEWER_EMAIL) {
+        router.push({ pathname: "/verify-code", params: { email: e } });
+        return;
+      }
       const { error: err } = await sendOtp(e);
       if (err) throw new Error(err.message);
       router.push({ pathname: "/verify-code", params: { email: e } });

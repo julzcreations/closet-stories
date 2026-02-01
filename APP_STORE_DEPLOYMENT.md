@@ -321,6 +321,26 @@ For production builds, set environment variables in EAS:
 Example:
 - `EXPO_PUBLIC_SUPABASE_URL`
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+- `EXPO_PUBLIC_APPLE_REVIEWER_PASSWORD` (optional; for Apple reviewer test account)
+
+### Apple reviewer test account
+
+To let Apple reviewers log in without receiving an email:
+
+1. **Create the test user in Supabase**
+   - Supabase Dashboard → Authentication → Users → **Add user**
+   - Email: `reviewer@closetstories.com`
+   - Password: `Test1234!` (or match the value you set in env)
+
+2. **Set the password in EAS**
+   - Expo Dashboard → Your Project → Environment Variables → production
+   - Add `EXPO_PUBLIC_APPLE_REVIEWER_PASSWORD` = `Test1234!` (same as the Supabase user password)
+
+3. **Give Apple these credentials**
+   - **Email:** `reviewer@closetstories.com`
+   - **Code:** `123456`
+
+Flow: tester enters the email, taps "Send login email" (no email is sent for this account), then enters the 6-digit code `123456` and signs in.
 
 ## Best Practices
 
