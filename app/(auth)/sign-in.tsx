@@ -1,5 +1,11 @@
 import { useState, useMemo } from "react";
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { sendOtp, APPLE_REVIEWER_EMAIL } from "@/features/auth/repo";
 import { getErrorMessage } from "@/lib/errors";
@@ -16,15 +22,37 @@ export default function SignInScreen() {
   const s = useMemo(
     () =>
       StyleSheet.create({
-        container: { flex: 1, backgroundColor: theme.colors.background.primary, justifyContent: "center" as const },
+        container: {
+          flex: 1,
+          backgroundColor: theme.colors.background.primary,
+          justifyContent: "center" as const,
+        },
         content: { padding: theme.spacing.lg },
-        title: { ...theme.typography.display, color: theme.colors.text.primary, marginBottom: theme.spacing.xs },
-        subtitle: { fontSize: 15, fontWeight: "400" as const, color: theme.colors.text.secondary, marginBottom: theme.spacing.xl },
+        title: {
+          ...theme.typography.display,
+          color: theme.colors.text.primary,
+          marginBottom: theme.spacing.xs,
+        },
+        subtitle: {
+          fontSize: 15,
+          fontWeight: "400" as const,
+          color: theme.colors.text.secondary,
+          marginBottom: theme.spacing.xl,
+        },
         card: { marginBottom: theme.spacing.md },
         oauthCard: { opacity: 0.7 },
-        comingSoonTitle: { ...theme.typography.label, color: theme.colors.text.secondary, marginBottom: theme.spacing.sm },
+        comingSoonTitle: {
+          ...theme.typography.label,
+          color: theme.colors.text.secondary,
+          marginBottom: theme.spacing.sm,
+        },
         oauthBtn: { marginTop: theme.spacing.xs },
-        helper: { ...theme.typography.caption, color: theme.colors.text.secondary, marginTop: theme.spacing.sm, textAlign: "center" as const },
+        helper: {
+          ...theme.typography.caption,
+          color: theme.colors.text.secondary,
+          marginTop: theme.spacing.sm,
+          textAlign: "center" as const,
+        },
       }),
     [theme]
   );
@@ -79,9 +107,12 @@ export default function SignInScreen() {
             loading={loading}
             disabled={loading}
           />
-          <Text style={s.helper}>We'll send you a secure login link and a 6-digit code.</Text>
+          <Text style={s.helper}>
+            We'll send you a secure login link and a 6-digit code.
+          </Text>
         </Card>
 
+        {/* Commented out for App Store review – do not show "Coming soon" Google/SMS until implemented
         <Card style={[s.card, s.oauthCard]}>
           <Text style={s.comingSoonTitle}>Coming soon</Text>
           <Button
@@ -98,6 +129,7 @@ export default function SignInScreen() {
             style={s.oauthBtn}
           />
         </Card>
+        */}
       </View>
     </KeyboardAvoidingView>
   );

@@ -5,8 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/state/auth";
 import { Button, Card } from "@/ui/components";
 import { useTheme } from "@/lib/theme";
-import { OAUTH_GOOGLE_ENABLED } from "@/types/constants";
-
 export default function SettingsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -16,13 +14,34 @@ export default function SettingsScreen() {
   const s = useMemo(
     () =>
       StyleSheet.create({
-        container: { flex: 1, backgroundColor: theme.colors.background.primary, padding: theme.spacing.md },
-        title: { ...theme.typography.heading, color: theme.colors.text.primary, marginBottom: theme.spacing.lg },
+        container: {
+          flex: 1,
+          backgroundColor: theme.colors.background.primary,
+          padding: theme.spacing.md,
+        },
+        title: {
+          ...theme.typography.heading,
+          color: theme.colors.text.primary,
+          marginBottom: theme.spacing.lg,
+        },
         card: { marginBottom: theme.spacing.md },
-        label: { fontSize: 12, color: theme.colors.text.secondary, marginBottom: theme.spacing.xs },
+        label: {
+          fontSize: 12,
+          color: theme.colors.text.secondary,
+          marginBottom: theme.spacing.xs,
+        },
         value: { ...theme.typography.body, color: theme.colors.text.primary },
-        comingSoon: { fontSize: 12, color: theme.colors.text.secondary, textAlign: "left" as const, marginTop: theme.spacing.xs },
-        comingSoonCard: { ...theme.typography.label, color: theme.colors.text.secondary, textAlign: "left" as const },
+        comingSoon: {
+          fontSize: 12,
+          color: theme.colors.text.secondary,
+          textAlign: "left" as const,
+          marginTop: theme.spacing.xs,
+        },
+        comingSoonCard: {
+          ...theme.typography.label,
+          color: theme.colors.text.secondary,
+          textAlign: "left" as const,
+        },
         signOut: { marginTop: theme.spacing.xl },
       }),
     [theme]
@@ -42,18 +61,25 @@ export default function SettingsScreen() {
         <Text style={s.value}>{user?.email ?? "—"}</Text>
       </Card>
 
-      {!OAUTH_GOOGLE_ENABLED && (
-        <Card style={s.card}>
-          <Button title="Continue with Google" onPress={() => {}} variant="secondary" disabled />
-          <Text style={s.comingSoon}>Coming soon</Text>
-        </Card>
-      )}
+      {/* Commented out for App Store review – do not show Google sign-in until implemented
+      <Card style={s.card}>
+        <Button title="Continue with Google" onPress={() => {}} variant="secondary" disabled />
+        <Text style={s.comingSoon}>Coming soon</Text>
+      </Card>
+      */}
 
       <Card style={s.card}>
-        <Text style={s.comingSoonCard}>Coming soon: smart suggestions by weather & vibe</Text>
+        <Text style={s.comingSoonCard}>
+          Coming soon: smart suggestions by weather & vibe
+        </Text>
       </Card>
 
-      <Button title="Sign out" onPress={handleSignOut} variant="danger" style={s.signOut} />
+      <Button
+        title="Sign out"
+        onPress={handleSignOut}
+        variant="danger"
+        style={s.signOut}
+      />
     </View>
   );
 }
