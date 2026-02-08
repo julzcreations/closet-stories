@@ -43,7 +43,9 @@ export async function getSignedImageUrl(
   expiresIn: number = 3600
 ): Promise<string | null> {
   if (!path) return null;
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, expiresIn);
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrl(path, expiresIn);
   if (error || !data?.signedUrl) return null;
   return data.signedUrl;
 }
@@ -55,4 +57,22 @@ export async function deleteImage(path: string | null): Promise<boolean> {
   if (!path) return true;
   const { error } = await supabase.storage.from(BUCKET).remove([path]);
   return !error;
+}
+
+/**
+ * Delete all storage objects for a user (closet/{userId}/*). Use before deleting the auth user.
+ */
+export async function deleteAllImagesForUser(userId: string): Promise<void> {
+  const { data: files, error: listError } = await supabase.storage
+    .from(BUCKET)
+    .list(userId);
+
+  if (listError || !files?.length) return;
+
+  const paths = files.map((f) => `${userId}/${f.name}`);
+  const batchSize = 100;
+  for (let i = 0; i < paths.length; i += batchSize) {
+    const chunk = paths.slice(i, i + batchSize);
+    await supabase.storage.from(BUCKET).remove(chunk);
+  }
 }

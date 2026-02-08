@@ -37,6 +37,7 @@ Copy `.env.example` to `.env` and set:
        USING (bucket_id = 'closet' AND (storage.foldername(name))[1] = (auth.uid())::text)
        WITH CHECK (bucket_id = 'closet' AND (storage.foldername(name))[1] = (auth.uid())::text);
      ```
+  4. **Delete account (Settings):** The app’s “Delete account” button calls a Supabase Edge Function. Deploy it so the feature works (required for App Store). See [Delete account Edge Function](#delete-account-edge-function) below for deploy and delete steps.
 
 ### 4. Run
 
@@ -55,6 +56,53 @@ The red square you may see when the app loads in Expo Go comes from the **splash
 - **`assets/adaptive-icon.png`** – Android adaptive icon foreground (1024×1024; the outer 25% can be masked).
 
 Splash and icon are configured in `app.json` (`expo.icon`, `expo.splash`, `expo.android.adaptiveIcon`). After replacing the files, rebuild (e.g. `eas build` or `expo prebuild`). The red square will not appear in production if the assets are valid.
+
+## Delete account Edge Function
+
+The **delete-account** Edge Function powers the “Delete account” option in Settings. It deletes the signed-in user’s storage objects and auth account (DB rows are removed by CASCADE).
+
+### Deploy the function
+
+1. Install the [Supabase CLI](https://supabase.com/docs/guides/cli) if needed (`npm install -g supabase` or use npx).
+2. Log in and link your project (one-time):
+   ```bash
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   ```
+   Use your project ref from the Supabase dashboard URL: `https://supabase.com/dashboard/project/YOUR_PROJECT_REF`.
+3. Deploy from the project root:
+
+   ```bash
+   supabase functions deploy delete-account
+   ```
+
+   The function uses `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`; these are set automatically in the Supabase Edge Runtime.
+
+   **Why you see no logs:** The gateway verifies the JWT before forwarding. If it rejects the token, the function never runs (0 worker logs). The repo’s `supabase/config.toml` sets `verify_jwt = false` for `delete-account` so the request always reaches the function; we validate the JWT inside the function with `getUser(token)`. Redeploy after changing config so it takes effect.
+
+### Delete the function from Supabase
+
+If you want to remove the **delete-account** function from your hosted project (e.g. to disable account deletion or replace it later):
+
+**Option A – Supabase CLI (recommended)**
+
+1. From the project root, with the project linked (`supabase link`):
+   ```bash
+   supabase functions delete delete-account
+   ```
+2. Confirm when prompted. The function is removed from the project; the code in `supabase/functions/delete-account/` stays in your repo.
+
+**Option B – Supabase Dashboard**
+
+1. Open [Supabase Dashboard](https://supabase.com/dashboard) → your project.
+2. In the left sidebar, go to **Edge Functions**.
+3. Find **delete-account** in the list.
+4. Open the function (click the name).
+5. Use the **Delete** (or trash) action for that function and confirm.
+
+**After deleting the function**
+
+- The “Delete account” button in the app will still be visible, but the request will fail (e.g. 404 or function error). Users will see the error in the alert. To fully remove the feature from the app, you’d also need to remove or hide the button and any related UI/code.
 
 ## Stack
 

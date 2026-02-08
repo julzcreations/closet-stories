@@ -51,7 +51,14 @@ export default function SignInScreen() {
           ...theme.typography.caption,
           color: theme.colors.text.secondary,
           marginTop: theme.spacing.sm,
+          textAlign: "left" as const,
+        },
+        helperItalic: {
+          ...theme.typography.caption,
+          color: theme.colors.text.secondary,
+          fontStyle: "italic",
           textAlign: "center" as const,
+          marginTop: theme.spacing.lg,
         },
       }),
     [theme]
@@ -102,13 +109,16 @@ export default function SignInScreen() {
             editable={!loading}
           />
           <Button
-            title="Send login email"
+            title="Continue"
             onPress={handleSendCode}
             loading={loading}
             disabled={loading}
           />
           <Text style={s.helper}>
             We'll send you a secure login link and a 6-digit code.
+          </Text>
+          <Text style={s.helperItalic}>
+            New here? We'll create your account.
           </Text>
         </Card>
 

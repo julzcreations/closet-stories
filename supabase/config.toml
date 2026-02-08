@@ -1,0 +1,5 @@
+# Edge Function config: skip gateway JWT verification so the request reaches our code.
+# We validate the JWT inside the function with getUser(token). Without this, the gateway
+# rejects "Invalid JWT" before the function runs, so you get 0 worker logs and no visibility.
+[functions.delete-account]
+verify_jwt = false

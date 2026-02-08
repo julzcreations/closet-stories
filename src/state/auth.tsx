@@ -2,15 +2,23 @@
  * AuthProvider + useAuth. Email OTP (6-digit) flow; session persisted via SecureStore.
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { deleteAccount as deleteAccountRepo } from "@/features/auth/repo";
 
 interface AuthState {
   session: Session | null;
   user: User | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<{ error: { message: string } | null }>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -25,21 +33,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
     });
     return () => subscription.unsubscribe();
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Server may return 401 Invalid JWT if the session is already expired; still clear local state so the user can reach sign-in.
+      setSession(null);
+    }
   }, []);
+
+  const deleteAccount = useCallback(async () => {
+    const uid = session?.user?.id;
+    if (!uid) return { error: { message: "Not signed in" } };
+    return deleteAccountRepo(uid);
+  }, [session?.user?.id]);
 
   const value: AuthState = {
     session,
     user: session?.user ?? null,
     isLoading,
     signOut,
+    deleteAccount,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
