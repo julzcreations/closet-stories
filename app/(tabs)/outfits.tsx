@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { View, Text, StyleSheet, Pressable, Image, Alert } from "react-native";
+import { View, Text, StyleSheet, Pressable, Alert } from "react-native";
+import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -104,7 +105,7 @@ export default function OutfitsScreen() {
                     </View>
                   </View>
                   {o.imageUrl ? (
-                    <Image source={{ uri: o.imageUrl }} style={[s.imagePlaceholder, { backgroundColor: "transparent" }]} resizeMode="cover" />
+                    <Image source={{ uri: o.imageUrl }} style={[s.imagePlaceholder, { backgroundColor: "transparent" }]} contentFit="cover" />
                   ) : (
                     <View style={s.imagePlaceholder} />
                   )}

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Image } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -120,7 +121,7 @@ export default function AddItemScreen() {
 
       <Pressable onPress={pickImage} style={s.photoFrame}>
         {imageUri ? (
-          <Image source={{ uri: imageUri }} style={s.photoImg} resizeMode="cover" />
+          <Image source={{ uri: imageUri }} style={s.photoImg} contentFit="cover" />
         ) : (
           <View style={s.photoPlaceholder}>
             <Ionicons name="images-outline" size={40} color={theme.colors.text.secondary} style={s.photoIcon} />

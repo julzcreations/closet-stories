@@ -36,11 +36,11 @@ export async function uploadClothingImageAsync(
 /**
  * Get a signed URL for an image in the closet bucket.
  * @param path - storage path (e.g. from clothing_items.image_path)
- * @param expiresIn - seconds (default 1 hour)
+ * @param expiresIn - seconds (default 24 hours)
  */
 export async function getSignedImageUrl(
   path: string | null,
-  expiresIn: number = 3600
+  expiresIn: number = 86400
 ): Promise<string | null> {
   if (!path) return null;
   const { data, error } = await supabase.storage

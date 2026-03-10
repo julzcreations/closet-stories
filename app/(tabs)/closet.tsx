@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { View, Text, StyleSheet, Pressable, Image, Dimensions, TextInput } from "react-native";
+import { View, Text, StyleSheet, Pressable, Dimensions, TextInput } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -114,7 +115,7 @@ export default function ClosetScreen() {
                 <Card style={s.itemCard}>
                   <View style={s.itemImageWrap}>
                     {it.imageUrl ? (
-                      <Image source={{ uri: it.imageUrl }} style={s.itemImage} resizeMode="cover" />
+                      <Image source={{ uri: it.imageUrl }} style={s.itemImage} contentFit="cover" />
                     ) : (
                       <View style={s.itemPlaceholder}>
                         <Ionicons name="shirt-outline" size={40} color={theme.colors.text.secondary} />
