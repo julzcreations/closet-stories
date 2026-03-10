@@ -232,6 +232,61 @@ npx eas submit -p ios --profile production --latest
    - Internal testers get immediate access
    - External testers require Apple review (24-48 hours)
 
+## Getting iPad Screenshots (BrowserStack)
+
+If you're on Windows or don't have access to an iPad/Mac, use [BrowserStack App Live](https://www.browserstack.com/app-live) to capture iPad screenshots for App Store Connect.
+
+### Prerequisites
+
+- iOS build (`.ipa`) from EAS with env vars set (see [Environment Variables](#environment-variables))
+- [BrowserStack](https://www.browserstack.com) account (free trial available)
+
+### Step 1: Build the app
+
+```bash
+npx eas build -p ios --profile production
+```
+
+Ensure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set in EAS Environment Variables (or in `eas.json` under your build profile's `env`). Without these, the app will crash on launch.
+
+### Step 2: Download the .ipa
+
+When the build finishes, download the `.ipa` from the EAS dashboard.
+
+### Step 3: Upload to BrowserStack
+
+1. Go to [App Live](https://www.browserstack.com/app-live) and sign in
+2. Click **Uploaded Apps** → **Upload**
+3. Select your `.ipa` (or drag & drop)
+4. Wait for the upload to complete
+
+### Step 4: Start an iPad session
+
+1. Under **Select a device**, filter by **iOS** and **Tablet** (or search "iPad")
+2. Choose an iPad model (e.g., iPad Pro 12.9", iPad Air, iPad 9th)
+3. Select your uploaded app
+4. Click **Start Session**
+
+### Step 5: Capture screenshots
+
+1. Navigate to the screens you want (closet, outfits, settings, etc.)
+2. On the vertical toolbar (right side), click **Capture Screenshot**
+3. Screenshots save as `.png` to your Downloads folder
+4. Use **Rotate Device** for portrait/landscape as needed
+5. Repeat for each screen and orientation
+
+### App Store Connect sizes
+
+- **12.9" iPad Pro:** 2048×2732 (portrait) or 2732×2048 (landscape)
+- **11" iPad Pro:** 1668×2388 or 2388×1668
+- **10.5" iPad Pro:** 1668×2224 or 2224×1668
+
+Screenshots from the corresponding iPad model on BrowserStack will match these sizes.
+
+### Console errors
+
+You may see `animationDidStop without a matching animationStarted` in the BrowserStack logs. These come from the automation layer, not your app. They are safe to ignore and do not affect screenshots or real users.
+
 ## Common Issues and Solutions
 
 ### 1. "Invalid project root: .../eas"
@@ -418,3 +473,4 @@ npx expo install --check
 - [EAS Submit Documentation](https://docs.expo.dev/submit/introduction/)
 - [App Store Connect](https://appstoreconnect.apple.com)
 - [Expo Dashboard](https://expo.dev)
+- [BrowserStack App Live](https://www.browserstack.com/app-live) – iPad screenshots on Windows

@@ -17,7 +17,11 @@
     "production": {
       "distribution": "store",
       "developmentClient": false,
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://dlfqgwexxgdaopqxwmlv.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_7gxtkPhzrnWjt3I7_mExsA_ns67ma_L"
+      }
     }
   },
   "submit": {
