@@ -1,0 +1,6 @@
+CARD_ID=697794dbf87931c042579213
+CARD_NAME=Images take a long time to load
+CARD_DESC<<EOF
+
+EOF
+CARD_URL=https://trello.com/c/gmCT5Ir4/1-images-take-a-long-time-to-load
