@@ -115,3 +115,7 @@ If you want to remove the **delete-account** function from your hosted project (
 - **Screens**: `app/add-item.tsx`, `app/add-outfit.tsx`, `app/item/[id].tsx`
 - **Data**: `src/features/auth/repo.ts`, `src/features/closet/repo.ts` + `hooks.ts`, `src/features/outfits/repo.ts` + `hooks.ts`
 - **Shared**: `src/lib` (supabase, storage, errors, theme), `src/types`, `src/state/auth.tsx`, `src/ui/components`
+
+## AI Automation
+
+- https://www.notion.so/Closet-Stories-AI-Automation-Workflow-Setup-32052fb331e4808089acc7c0cb06bbb2?source=copy_link
