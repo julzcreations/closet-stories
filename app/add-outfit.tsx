@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
-import { View, Text, StyleSheet, Pressable, Image, ScrollView, Platform, Modal, KeyboardAvoidingView } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, Platform, Modal, KeyboardAvoidingView } from "react-native";
+import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -216,7 +217,7 @@ export default function AddOutfitScreen() {
 
       <Pressable style={s.photoFrame} onPress={() => {}}>
         {firstSelected?.imageUrl ? (
-          <Image source={{ uri: firstSelected.imageUrl }} style={s.photoImg} resizeMode="cover" />
+          <Image source={{ uri: firstSelected.imageUrl }} style={s.photoImg} contentFit="cover" />
         ) : (
           <View style={s.photoPlaceholder}>
             <Text style={s.photoLabel}>Add Photo</Text>
@@ -238,7 +239,7 @@ export default function AddOutfitScreen() {
               style={[s.item, selected.has(it.id) && s.itemSelected]}
             >
               {it.imageUrl ? (
-                <Image source={{ uri: it.imageUrl }} style={s.itemImg} resizeMode="cover" />
+                <Image source={{ uri: it.imageUrl }} style={s.itemImg} contentFit="cover" />
               ) : (
                 <View style={s.itemPlaceholder} />
               )}

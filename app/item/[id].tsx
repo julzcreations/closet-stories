@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { View, Text, StyleSheet, Image, Alert, Pressable, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Alert, Pressable, ScrollView } from "react-native";
+import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/state/auth";
@@ -134,7 +135,7 @@ export default function ItemDetailScreen() {
           <View style={s.content}>
             <View style={s.imageWrap}>
               {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} style={s.image} resizeMode="cover" />
+                <Image source={{ uri: item.imageUrl }} style={s.image} contentFit="cover" />
               ) : (
                 <View style={s.placeholder} />
               )}
