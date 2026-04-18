@@ -23,12 +23,22 @@ jobs:
             exit 1
           fi
 
-          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+          # Diagnostics (safe to log — no key material leaked)
+          echo "URL length: ${#SUPABASE_URL}"
+          echo "URL last char (octal, to detect trailing whitespace): $(printf '%s' "$SUPABASE_URL" | tail -c 1 | od -An -c | tr -d ' ')"
+          echo "Key length: ${#SUPABASE_ANON_KEY}"
+          echo "Key prefix (first 4 chars): ${SUPABASE_ANON_KEY:0:4}"
+
+          BODY_FILE=$(mktemp)
+          STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "authorization: Bearer $SUPABASE_ANON_KEY" \
             "${SUPABASE_URL%/}/rest/v1/")
 
           echo "HTTP status: $STATUS"
+          echo "Response body:"
+          cat "$BODY_FILE"
+          echo ""
 
           if [ "$STATUS" != "200" ]; then
             echo "::error::Supabase ping failed with HTTP $STATUS"
