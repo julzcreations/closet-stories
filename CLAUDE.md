@@ -13,13 +13,14 @@ Closet Stories is an existing app. Build only small, safe features on top of exi
 - analytics hooks
 - simple state updates
 - tests
+- maintenance fixes to non-release CI workflows (e.g. the Supabase keep-alive)
 
 ## Forbidden work
 
 - auth/session logic
 - payment/subscription logic
-- deployment config
-- CI workflow edits
+- deployment config (EAS build/submit, app.json release fields)
+- release/signing CI workflows
 - secrets
 - app signing/release config
 - destructive file moves unless required

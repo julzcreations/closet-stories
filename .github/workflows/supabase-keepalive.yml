@@ -1,7 +1,7 @@
 name: Supabase Keep-Alive
 
 # Prevents Supabase free-tier auto-pause (~7 days of inactivity).
-# Hits the REST endpoint daily so the project stays active.
+# Hits the auth health endpoint daily so the project stays active.
 # Required secrets: SUPABASE_URL, SUPABASE_ANON_KEY (anon key, not service key).
 
 on:
@@ -13,7 +13,7 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST endpoint
+      - name: Ping Supabase auth health endpoint
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -23,10 +23,10 @@ jobs:
             exit 1
           fi
 
+          # /auth/v1/health accepts the anon key; /rest/v1/ now rejects it with 401.
           STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
             -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "authorization: Bearer $SUPABASE_ANON_KEY" \
-            "${SUPABASE_URL%/}/rest/v1/")
+            "${SUPABASE_URL%/}/auth/v1/health")
 
           echo "HTTP status: $STATUS"
 
